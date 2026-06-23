@@ -196,6 +196,8 @@ ReleaseSecond3:
     rjmp  Checkpress3
 
 DisplayMessage:
+    tst   r21                  ; any characters buffered?
+    breq  Checkpress3          ; no -- ignore '#' and keep waiting
     ldi   r16, 12
     out   TCNT0, r16
     ldi   r16, 0x05          ; start timer, prescaler 1024

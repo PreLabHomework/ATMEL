@@ -26,7 +26,19 @@ jobs:
       - name: Assemble Lab 6 (external interrupts)
         run: avra -I "$AVRA_INC" Lab6_Interrupts/lab6_interrupts.asm
 
-      - name: Assemble Lab 7 (timers / keypad, Part 3)
+      - name: Assemble Lab 7 Part 1 (timer LED roll)
+        run: |
+          sed 's/^\.equ PART_SELECT = ./.equ PART_SELECT = 1/' \
+            Lab7_Timers_Keypad/lab7_timers_keypad.asm > /tmp/lab7_p1.asm
+          avra -I "$AVRA_INC" /tmp/lab7_p1.asm
+
+      - name: Assemble Lab 7 Part 2 (keypad ASCII lookup)
+        run: |
+          sed 's/^\.equ PART_SELECT = ./.equ PART_SELECT = 2/' \
+            Lab7_Timers_Keypad/lab7_timers_keypad.asm > /tmp/lab7_p2.asm
+          avra -I "$AVRA_INC" /tmp/lab7_p2.asm
+
+      - name: Assemble Lab 7 Part 3 (SRAM message buffer)
         run: avra -I "$AVRA_INC" Lab7_Timers_Keypad/lab7_timers_keypad.asm
 
       - name: Assemble Lab 8 Part 2 (PWM servo)
