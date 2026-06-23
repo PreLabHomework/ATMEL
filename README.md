@@ -1,3 +1,5 @@
+[![AVR Build](https://github.com/PreLabHomework/ATMEL/actions/workflows/avr-build.yml/badge.svg)](https://github.com/PreLabHomework/ATMEL/actions/workflows/avr-build.yml)
+
 # AVR Embedded Control System
 
 Register-level ATmega32 firmware using interrupts, timers, keypad input, SRAM,
@@ -20,12 +22,12 @@ list of what changed from the original report.
 
 ## Target
 
-- **MCU:** ATmega32 (every register in the reports — `GICR`, `MCUCSR`, `TIFR`,
-  `OCR0`, `SFIOR`, left-adjusted `ADCH` — matches this part). ATmega16 is
-  register-compatible if that's what your bench actually had.
+- **MCU:** ATmega32 (registers used: `GICR`, `MCUCSR`, `TIFR`, `OCR0`,
+  `SFIOR`, left-adjusted `ADCH`).
 - **Clock:** 1 MHz assumed for all delay/timer math. Scale constants if your
   fuses differ (see each README).
-- **Toolchain:** Microchip Studio (AVRASM2 for `.asm`, avr-gcc for `.c`).
+- **Toolchain:** Atmel Studio 7 / Microchip Studio (AVRASM2 for `.asm`,
+  avr-gcc for `.c`).
 
 ## Verification
 

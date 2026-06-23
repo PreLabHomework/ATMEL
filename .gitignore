@@ -1,0 +1,26 @@
+# AVR build artifacts
+*.hex
+*.elf
+*.o
+*.obj
+*.lss
+*.map
+*.sym
+*.srec
+*.bin
+*.eep
+*.eep.hex
+*.cof
+
+# Atmel Studio / Microchip Studio
+*.atsln
+*.cproj
+*.componentinfo.xml
+Debug/
+Release/
+*.tmp
+*.bak
+
+# OS
+.DS_Store
+Thumbs.db

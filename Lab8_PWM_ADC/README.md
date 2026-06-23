@@ -15,23 +15,25 @@ servo accordingly.
 ## PWM math (Fast PWM, prescaler 64, 1 MHz)
 
 ```
-PWM period = 256 * 64 / 1e6 = 16.4 ms  (~61 Hz, close enough for hobby servos)
+PWM period  = 256 × 64 / 1e6 = 16.4 ms  (~61 Hz, close enough for hobby servos)
+High time   = (OCR0 + 1) × 64 µs
 ```
 
-Calibrated OCR0 values (tuned in-lab; the supplied datasheet did not match the
-actual motor):
+OCR0 values were calibrated in-lab against the actual servo (the datasheet
+values did not match the motor). Theoretical pulse widths at 1 MHz / prescaler 64:
 
-| OCR0 | Pulse  | Angle |
-|------|--------|-------|
-| 8    | 1.00ms |   0°  |
-| 12   | 1.17ms |  30°  |
-| 17   | 1.33ms |  60°  |
-| 21   | 1.50ms |  90°  |
-| 26   | 1.67ms | 120°  |
-| 30   | 1.84ms | 150°  |
-| 34   | 2.00ms | 180°  |
+| OCR0 | Pulse (theoretical) | Angle |
+|------|---------------------|-------|
+| 8    | 0.58 ms             |   0°  |
+| 12   | 0.83 ms             |  30°  |
+| 17   | 1.15 ms             |  60°  |
+| 21   | 1.41 ms             |  90°  |
+| 26   | 1.73 ms             | 120°  |
+| 30   | 1.98 ms             | 150°  |
+| 34   | 2.24 ms             | 180°  |
 
-Re-tune these for your specific servo if the angles are off.
+The angles were verified empirically — re-tune OCR0 for your specific servo if
+the positions are off.
 
 ## ADC mapping (Part 6)
 

@@ -8,15 +8,16 @@
 ; deg in 30 deg steps) by loading the matching OCR0 compare value.
 ;
 ; PWM period @ prescaler 64, 1 MHz:  256 * 64 / 1e6 = 16.4 ms  (~61 Hz)
-; OCR0 values below were tuned in-lab against the actual servo (the supplied
-; datasheet did not match the motor), giving roughly:
-;   OCR0  8 -> ~1.00 ms ->   0 deg
-;   OCR0 12 -> ~1.17 ms ->  30 deg
-;   OCR0 17 -> ~1.33 ms ->  60 deg
-;   OCR0 21 -> ~1.50 ms ->  90 deg
-;   OCR0 26 -> ~1.67 ms -> 120 deg
-;   OCR0 30 -> ~1.84 ms -> 150 deg
-;   OCR0 34 -> ~2.00 ms -> 180 deg
+; High time = (OCR0 + 1) * 64 us.  OCR0 values below were tuned in-lab
+; against the actual servo (the supplied datasheet did not match the motor).
+; Theoretical pulse widths at 1 MHz / prescaler 64:
+;   OCR0  8 -> 0.58 ms ->   0 deg   (empirically verified)
+;   OCR0 12 -> 0.83 ms ->  30 deg
+;   OCR0 17 -> 1.15 ms ->  60 deg
+;   OCR0 21 -> 1.41 ms ->  90 deg
+;   OCR0 26 -> 1.73 ms -> 120 deg
+;   OCR0 30 -> 1.98 ms -> 150 deg
+;   OCR0 34 -> 2.24 ms -> 180 deg
 ;==============================================================================
 
 .include "m32def.inc"

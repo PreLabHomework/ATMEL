@@ -48,7 +48,7 @@ Start:
     clc
 Reload:
     ldi   r17, 2              ; two overflow passes ~= 0.5 s
-    ldi   r16, 122           ; TCNT0 preload (kept from original bring-up)
+    ldi   r16, 12            ; TCNT0 preload: 256-244=12 for 244-count pass
     out   TCNT0, r16
     ldi   r16, 0x05          ; CS02:CS00 = 101 -> prescaler 1024, normal mode
     out   TCCR0, r16
@@ -189,6 +189,8 @@ ReleaseSecond3:
     rcall LookupChar          ; ASCII char -> r20
     cpi   r20, '#'           ; '#' (0x23) marks end-of-message
     breq  DisplayMessage
+    cpi   r21, 64            ; buffer full?
+    breq  Checkpress3        ; yes -- discard key, keep waiting
     inc   r21
     st    y+, r20            ; append to SRAM buffer
     rjmp  Checkpress3
@@ -290,53 +292,58 @@ TextArray:
     .DB " ,.*0000####", 0, 0, 0, 0
 
 ;------------------------------------------------------------------------------
-; GetKeyPress  (given in lab handout, lightly re-commented)
-;   Inputs : none
-;   Outputs: r0 <- 1 if a key is pressed (else 0)
-;            r1 <- button number 0..15
-;   Rows are driven low one at a time on PA4-PA7; columns read on PA0-PA3.
+; GetKeyPress -- scans a 4x4 matrix keypad connected to PORTA
+;   PA4-PA7 = row drives (outputs); PA0-PA3 = column reads (inputs, pull-ups
+;   enabled during Init). Drives each row low in turn and reads the columns.
+;
+;   Returns:
+;     r0 = 1 if a key is currently pressed, 0 otherwise
+;     r1 = button index 0-15 computed as (row * 4 + column)
+;
+;   Saves/restores r16-r19. r0 and r1 are output-only.
 ;------------------------------------------------------------------------------
 GetKeyPress:
     push  r16
+    push  r17
     push  r18
     push  r19
-    push  r20
-    push  r22
-    clr   r0
+    clr   r0                   ; default: no key detected
     clr   r1
-    ldi   r16, 0b11101111     ; drive PA4 low first (row 0)
-    clr   r20                 ; running button number
-KeyLoop:
-    out   PORTA, r16
-    ldi   r22, 100           ; let row voltage settle (~100 us)
-KpDelay:
-    dec   r22
-    brne  KpDelay
-    in    r18, PINA
-    com   r18
-    andi  r18, 0x0F           ; isolate column bits
-    breq  RowNotLit
-    sbrc  r18, 1
-    subi  r20, -1
-    sbrc  r18, 2
-    subi  r20, -2
-    sbrc  r18, 3
-    subi  r20, -3
-    ldi   r19, 0x01
-    mov   r0, r19             ; key pressed
-    mov   r1, r20
-    rjmp  ExitProc
-RowNotLit:
-    lsl   r16
-    ori   r16, 1              ; move the low-driven bit up to next row
-    subi  r20, -4
-    cpi   r16, 0b11111111     ; all four rows scanned?
-    brne  KeyLoop
-ExitProc:
-    pop   r22
-    pop   r20
+    ldi   r17, 4               ; 4 rows to scan
+    ldi   r18, 0b11101111      ; PA4 driven low, PA5-PA7 high (row 0 active)
+    clr   r19                  ; row_base: first button index in current row
+ScanRow:
+    out   PORTA, r18           ; assert one row low
+    ldi   r16, 33              ; settle delay: 33 x 3 cycles ~ 99 us @ 1 MHz
+SettleDelay:
+    dec   r16
+    brne  SettleDelay
+    in    r16, PINA
+    com   r16
+    andi  r16, 0x0F            ; a set bit = that column is pressed
+    brne  FoundKey
+    lsl   r18                  ; shift driven-low bit to the next row
+    ori   r18, 0x01            ; fill vacated bit with 1 (idle high)
+    subi  r19, -4              ; row_base += 4
+    dec   r17
+    brne  ScanRow
+    rjmp  GPK_Done             ; all rows scanned, no key found
+FoundKey:
+    ; find the lowest set bit in r16 to determine column (0-3)
+    clr   r1
+FindCol:
+    sbrc  r16, 0               ; bit 0 set? -> this is the column
+    rjmp  GPK_Hit
+    inc   r1
+    lsr   r16
+    rjmp  FindCol
+GPK_Hit:
+    add   r1, r19              ; button = row_base + column
+    ldi   r0, 1
+GPK_Done:
     pop   r19
     pop   r18
+    pop   r17
     pop   r16
     ret
 .endif
