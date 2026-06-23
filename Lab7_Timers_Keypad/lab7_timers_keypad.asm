@@ -339,7 +339,8 @@ FindCol:
     rjmp  FindCol
 GPK_Hit:
     add   r1, r19              ; button = row_base + column
-    ldi   r0, 1
+    ldi   r16, 1               ; ldi requires r16-r31; move into r0 via r16
+    mov   r0, r16
 GPK_Done:
     pop   r19
     pop   r18
